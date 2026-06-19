@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Honeypot SOC - Administrator Authentication</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <style>
+        .login-wrapper { animation: loginWrapperIn 0.7s ease; }
+        .login-sidebar > * { animation: fadeSlide 0.6s ease both; }
+        .login-sidebar > *:nth-child(1) { animation-delay: 0.05s; }
+        .login-sidebar > *:nth-child(2) { animation-delay: 0.1s; }
+        .login-sidebar > *:nth-child(3) { animation-delay: 0.15s; }
+        .login-sidebar > *:nth-child(4) { animation-delay: 0.2s; }
+        .login-sidebar > *:nth-child(5) { animation-delay: 0.25s; }
+        .login-sidebar > *:nth-child(6) { animation-delay: 0.3s; }
+        .login-sidebar > *:nth-child(7) { animation-delay: 0.35s; }
+        .login-card-right .logo-section { animation: fadeSlide 0.6s ease 0.15s both; }
+        .login-card-right .welcome-text { animation: fadeSlide 0.6s ease 0.2s both; }
+        .login-card-right .input-group { animation: fadeSlide 0.5s ease both; }
+        .login-card-right .input-group:nth-of-type(1) { animation-delay: 0.25s; }
+        .login-card-right .input-group:nth-of-type(2) { animation-delay: 0.3s; }
+        .login-card-right .remember-me { animation: fadeSlide 0.5s ease 0.35s both; }
+        .login-card-right .btn-login { animation: fadeSlide 0.5s ease 0.4s both; }
+        .login-card-right .security-notice { animation: fadeSlide 0.6s ease 0.5s both; }
+        .login-card-right .login-footer { animation: fadeSlide 0.6s ease 0.55s both; }
+        @keyframes loginWrapperIn {
+            from { opacity: 0; transform: scale(0.96) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+<div class="login-page">
+    <div class="bg-glow"></div>
+    <div class="bg-glow-2"></div>
+    <div class="bg-grid"></div>
+
+    <div class="login-wrapper">
+        <div class="login-sidebar">
+            <div class="side-brand">
+                <div class="side-logo">HP</div>
+                <div class="side-title">
+                    Honeypot SOC
+                    <small>Security Operations Center</small>
+                </div>
+            </div>
+
+            <div class="side-header-text">
+                Administrator Authentication Portal<br>
+                Authorized access only
+            </div>
+
+            <div class="side-clock-display" id="sideClock">00:00:00</div>
+            <div class="side-date-display" id="sideDate">Loading...</div>
+
+            <div class="side-status-display">
+                <span class="side-status-dot"></span>
+                System Status: Online
+            </div>
+
+            <div class="side-divider"></div>
+
+            <div class="side-features-section">
+                <div class="side-section-label">Real-Time Monitoring</div>
+                <div class="side-feature-item">
+                    <span class="side-feature-check"><i class="bi bi-check"></i></span>
+                    Attack Detection
+                </div>
+                <div class="side-feature-item">
+                    <span class="side-feature-check"><i class="bi bi-check"></i></span>
+                    Threat Intelligence
+                </div>
+                <div class="side-feature-item">
+                    <span class="side-feature-check"><i class="bi bi-check"></i></span>
+                    Security Analytics
+                </div>
+                <div class="side-feature-item">
+                    <span class="side-feature-check"><i class="bi bi-check"></i></span>
+                    Reporting
+                </div>
+            </div>
+
+            <div class="side-footer-text">
+                All access attempts are monitored and logged.
+            </div>
+        </div>
+
+        <div class="login-card-right">
+            <div class="logo-section">
+                <div class="login-logo">HP</div>
+                <h2>Administrator Authentication</h2>
+                <div class="auth-subtitle">Security Operations Center</div>
+            </div>
+
+            <div class="welcome-text">
+                Please sign in to access the monitoring dashboard.
+            </div>
+
+            <form id="loginForm" autocomplete="off" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="input-group" id="usernameGroup">
+                    <i class="bi bi-person input-icon"></i>
+                    <input type="text" class="input-field" id="username"
+                           name="username" placeholder="Username"
+                           required autofocus autocomplete="off">
+                </div>
+
+                <div class="input-group" id="passwordGroup">
+                    <i class="bi bi-lock input-icon"></i>
+                    <input type="password" class="input-field" id="password"
+                           name="password" placeholder="Password"
+                           required autocomplete="off">
+                </div>
+
+                <label class="remember-me">
+                    <input type="checkbox" id="rememberMe" name="remember_me">
+                    <span class="check-box"><i class="bi bi-check"></i></span>
+                    <span class="check-label">Remember me</span>
+                </label>
+
+                <button type="submit" class="btn-login" id="loginBtn">
+                    <i class="bi bi-shield-lock btn-icon"></i>
+                    <span id="btnText">Access Dashboard</span>
+                </button>
+            </form>
+
+            <div class="error-message" id="errorMessage">
+                <i class="bi bi-shield-exclamation error-icon"></i>
+                <div>
+                    <strong>Invalid administrator credentials.</strong><br>
+                    <span id="errorText">Please verify your username and password.</span>
+                </div>
+            </div>
+
+            <div class="security-notice">
+                <span class="notice-icon">&#x1F512;</span>
+                <div>
+                    <strong>Protected Administration Area</strong>
+                    Authorized Personnel Only &mdash; All access attempts are monitored and logged.
+                </div>
+            </div>
+
+            <div class="login-footer">
+                <span class="footer-version">Honeypot SOC Dashboard v2.0</span><br>
+                Educational Cybersecurity Project<br>
+                Flask &bull; SQLite &bull; Chart.js
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('loginForm');
+    var btn = document.getElementById('loginBtn');
+    var btnText = document.getElementById('btnText');
+    var errorMsg = document.getElementById('errorMessage');
+    var errorText = document.getElementById('errorText');
+    var username = document.getElementById('username');
+    var password = document.getElementById('password');
+    var uGroup = document.getElementById('usernameGroup');
+    var pGroup = document.getElementById('passwordGroup');
+
+    function updateClock() {
+        var now = new Date();
+        var h = String(now.getHours()).padStart(2, '0');
+        var m = String(now.getMinutes()).padStart(2, '0');
+        var s = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('sideClock').textContent = h + ':' + m + ':' + s;
+
+        var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        document.getElementById('sideDate').textContent = days[now.getDay()] + ', ' + months[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear();
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    [username, password].forEach(function (el) {
+        el.addEventListener('focus', function () {
+            this.closest('.input-group').classList.add('focused');
+        });
+        el.addEventListener('blur', function () {
+            this.closest('.input-group').classList.remove('focused');
+        });
+    });
+
+    username.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); password.focus(); }
+    });
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        errorMsg.classList.remove('show');
+        [uGroup, pGroup].forEach(function (g) {
+            g.querySelector('.input-field').classList.remove('error');
+        });
+        btn.disabled = true;
+        btnText.innerHTML = '<span class="loading-spinner" style="width:18px;height:18px;border-width:2px;"></span> Authenticating...';
+        document.querySelector('.btn-icon').style.display = 'none';
+
+        fetch('/admin-login', {
+            method: 'POST',
+            body: new URLSearchParams(new FormData(form)),
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(function (r) {
+            if (!r.ok) return r.json().then(function (d) { throw d; });
+            return r.json();
+        })
+        .then(function (data) {
+            if (data.success) {
+                window.location.href = data.redirect;
+            } else {
+                throw new Error(data.message || 'Invalid credentials');
+            }
+        })
+        .catch(function (err) {
+            errorText.textContent = err.message || 'Invalid administrator credentials. Please verify your username and password.';
+            errorMsg.classList.add('show');
+            [uGroup, pGroup].forEach(function (g) {
+                g.querySelector('.input-field').classList.add('error');
+            });
+            btn.disabled = false;
+            btnText.textContent = 'Access Dashboard';
+            document.querySelector('.btn-icon').style.display = '';
+            password.value = '';
+            password.focus();
+        });
+    });
+});
+</script>
+</body>
+</html>

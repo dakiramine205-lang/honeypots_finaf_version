@@ -1,0 +1,74 @@
+{% extends "layout.html" %}
+{% block title %}Reports{% endblock %}
+{% block pagetitle %}Security Reports{% endblock %}
+
+{% block content %}
+<div class="page-card fade-in">
+    <h2><i class="bi bi-file-earmark-bar-graph" style="color:var(--cyan);"></i> Security Reports</h2>
+    <p class="subtitle">Generate and view security analysis reports</p>
+
+    <div class="row g-3 mt-3">
+        <div class="col-md-6">
+            <div class="info-card system-info" style="cursor:pointer;" onclick="generatePDF()">
+                <div class="info-card-header">
+                    <div class="info-icon cyan"><i class="bi bi-file-earmark-pdf"></i></div>
+                    <span class="info-card-title">Export Dashboard PDF</span>
+                </div>
+                <p style="color:var(--text-secondary);font-size:13px;margin:0;">
+                    Generate a comprehensive PDF report of the current dashboard statistics, charts, and threat summary.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="info-card red-info" style="cursor:pointer;" onclick="window.location.href='/api/export/csv'">
+                <div class="info-card-header">
+                    <div class="info-icon red"><i class="bi bi-download"></i></div>
+                    <span class="info-card-title">Export Logs CSV</span>
+                </div>
+                <p style="color:var(--text-secondary);font-size:13px;margin:0;">
+                    Download all attack logs as a CSV file for external analysis and record-keeping.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <h5 style="margin-top:32px;">Quick Stats</h5>
+    <div class="row g-3 mt-2">
+        <div class="col-6 col-md-3">
+            <div class="stat-card cyan" style="padding:16px;">
+                <div class="stat-value" style="font-size:24px;" id="rTotal">-</div>
+                <div class="stat-label">Total Attacks</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card green" style="padding:16px;">
+                <div class="stat-value" style="font-size:24px;" id="rUnique">-</div>
+                <div class="stat-label">Unique IPs</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card orange" style="padding:16px;">
+                <div class="stat-value" style="font-size:24px;" id="rToday">-</div>
+                <div class="stat-label">Today</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card violet" style="padding:16px;">
+                <div class="stat-value" style="font-size:24px;" id="rCountries">-</div>
+                <div class="stat-label">Countries</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/stats').then(function(r){return r.json()}).then(function(d){
+        document.getElementById('rTotal').textContent = d.total.toLocaleString();
+        document.getElementById('rUnique').textContent = d.unique_ips.toLocaleString();
+        document.getElementById('rToday').textContent = d.today_attempts.toLocaleString();
+        document.getElementById('rCountries').textContent = d.countries_count.toLocaleString();
+    }).catch(function(){});
+});
+</script>
+{% endblock %}

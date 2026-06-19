@@ -1,0 +1,606 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block pagetitle %}SOC Dashboard{% endblock %}
+
+{% block content %}
+<div id="statsRow">
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card fade-in">
+            <div class="stat-header">
+                <div class="stat-icon cyan"><i class="bi bi-shield-exclamation"></i></div>
+                <div class="stat-sparkline"><canvas id="sparklineTotal" width="64" height="24"></canvas></div>
+            </div>
+            <div class="stat-value" id="totalAttempts">0</div>
+            <div class="stat-label">Total Attacks</div>
+            <div class="stat-evolution positive" id="totalEvolution"></div>
+        </div>
+        <div class="stat-card fade-in" style="animation-delay:0.05s;">
+            <div class="stat-header">
+                <div class="stat-icon green"><i class="bi bi-globe2"></i></div>
+                <div class="stat-sparkline"><canvas id="sparklineIps" width="64" height="24"></canvas></div>
+            </div>
+            <div class="stat-value" id="uniqueIps">0</div>
+            <div class="stat-label">Unique IPs</div>
+            <div class="stat-evolution" id="ipsEvolution"></div>
+        </div>
+        <div class="stat-card fade-in" style="animation-delay:0.1s;">
+            <div class="stat-header">
+                <div class="stat-icon orange"><i class="bi bi-activity"></i></div>
+                <div class="stat-sparkline"><canvas id="sparklineToday" width="64" height="24"></canvas></div>
+            </div>
+            <div class="stat-value" id="todayAttacks">0</div>
+            <div class="stat-label">Today's Attacks</div>
+            <div class="stat-evolution" id="todayEvolution"></div>
+        </div>
+        <div class="stat-card fade-in" style="animation-delay:0.15s;">
+            <div class="stat-header">
+                <div class="stat-icon violet"><i class="bi bi-flag"></i></div>
+                <div class="stat-sparkline"><canvas id="sparklineCountries" width="64" height="24"></canvas></div>
+            </div>
+            <div class="stat-value" id="countriesDetected">0</div>
+            <div class="stat-label">Countries</div>
+            <div class="stat-evolution" id="countriesEvolution"></div>
+        </div>
+        <div class="stat-card fade-in" style="animation-delay:0.2s;">
+            <div class="stat-header">
+                <div class="stat-icon red"><i class="bi bi-exclamation-triangle"></i></div>
+                <div class="stat-sparkline"><canvas id="sparklineSuspicious" width="64" height="24"></canvas></div>
+            </div>
+            <div class="stat-value" id="suspiciousLogins">0</div>
+            <div class="stat-label">Suspicious</div>
+            <div class="stat-evolution" id="suspiciousEvolution"></div>
+        </div>
+        <div class="stat-card fade-in" style="animation-delay:0.25s;">
+            <div class="stat-header">
+                <div class="stat-icon cyan"><i class="bi bi-person-badge"></i></div>
+                <div class="stat-sparkline"><canvas id="sparklineSessions" width="64" height="24"></canvas></div>
+            </div>
+            <div class="stat-value" id="activeSessions">0</div>
+            <div class="stat-label">Active (7d)</div>
+            <div class="stat-evolution" id="sessionsEvolution"></div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12">
+            <div class="chart-card fade-in">
+                <div class="chart-header">
+                    <span class="chart-title"><i class="bi bi-graph-up-arrow"></i> Attack Timeline</span>
+                    <span class="tag tag-cyan">7 Days</span>
+                </div>
+                <canvas id="attackTimelineChart" height="180"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-lg-7">
+            <div class="feed-card fade-in">
+                <div class="feed-header">
+                    <span class="feed-title"><i class="bi bi-activity"></i> Live Attack Feed</span>
+                    <span class="feed-count" id="feedCount">0</span>
+                </div>
+                <div class="feed-scroll" id="liveFeedContainer">
+                    <table class="feed-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Username</th>
+                                <th>IP</th>
+                                <th>Browser</th>
+                                <th>Country</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feedBody">
+                            <tr class="empty-feed">
+                                <td colspan="5"><i class="bi bi-hourglass-split"></i>Loading events...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="threat-card fade-in" style="animation-delay:0.08s;">
+                <div class="threat-header">
+                    <span class="threat-title"><i class="bi bi-shield"></i> Threat Level</span>
+                    <label class="localhost-toggle">
+                        <span>Hide Localhost</span>
+                        <input type="checkbox" id="hideLocalhostToggle" checked>
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+                <div class="threat-score" id="threatScore">
+                    <div class="score-value" style="color:var(--green);">0</div>
+                    <div class="score-label">Risk Score</div>
+                </div>
+                <div class="threat-bars" id="threatBars">
+                    <div class="threat-bar-item low">
+                        <div class="bar-label">
+                            <span class="bar-level">LOW</span>
+                            <span class="bar-count">0 IPs</span>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill" style="width:0%"></div></div>
+                    </div>
+                    <div class="threat-bar-item medium">
+                        <div class="bar-label">
+                            <span class="bar-level">MEDIUM</span>
+                            <span class="bar-count">0 IPs</span>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill" style="width:0%"></div></div>
+                    </div>
+                    <div class="threat-bar-item high">
+                        <div class="bar-label">
+                            <span class="bar-level">HIGH</span>
+                            <span class="bar-count">0 IPs</span>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill" style="width:0%"></div></div>
+                    </div>
+                    <div class="threat-bar-item critical">
+                        <div class="bar-label">
+                            <span class="bar-level">CRITICAL</span>
+                            <span class="bar-count">0 IPs</span>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill" style="width:0%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-lg-4">
+            <div class="info-card fade-in" style="animation-delay:0.1s;">
+                <div class="info-card-header">
+                    <div class="info-icon red"><i class="bi bi-shield-fill-exclamation"></i></div>
+                    <span class="info-card-title">Last Attack</span>
+                </div>
+                <div id="lastAttackContent">
+                    <div class="info-placeholder"><i class="bi bi-hourglass-split"></i> Loading...</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="info-card fade-in" style="animation-delay:0.12s;">
+                <div class="info-card-header">
+                    <div class="info-icon orange"><i class="bi bi-person-fill-exclamation"></i></div>
+                    <span class="info-card-title">Top Attacker</span>
+                </div>
+                <div id="mostActiveContent">
+                    <div class="info-placeholder"><i class="bi bi-hourglass-split"></i> Loading...</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="info-card fade-in" style="animation-delay:0.14s;">
+                <div class="info-card-header">
+                    <div class="info-icon cyan"><i class="bi bi-info-circle"></i></div>
+                    <span class="info-card-title">Security Insights</span>
+                </div>
+                <div id="securityInsightsContent">
+                    <div class="info-placeholder"><i class="bi bi-hourglass-split"></i> Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-lg-3">
+            <div class="chart-card fade-in" style="animation-delay:0.12s;">
+                <div class="chart-header">
+                    <span class="chart-title"><i class="bi bi-clock-history"></i> Hourly Activity</span>
+                    <span class="tag tag-violet">24h</span>
+                </div>
+                <canvas id="hourlyChart"></canvas>
+                <div id="noHourlyData" style="display:none;text-align:center;padding:30px 10px;color:var(--text-muted);">
+                    <i class="bi bi-clock-history" style="font-size:28px;display:block;margin-bottom:6px;opacity:0.5;"></i>
+                    <p style="font-size:12px;">No hourly data</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3">
+            <div class="chart-card fade-in" style="animation-delay:0.14s;">
+                <div class="chart-header">
+                    <span class="chart-title"><i class="bi bi-pc-display"></i> OS</span>
+                    <span class="tag tag-green">Distribution</span>
+                </div>
+                <canvas id="osChart"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-3">
+            <div class="chart-card fade-in" style="animation-delay:0.16s;">
+                <div class="chart-header">
+                    <span class="chart-title"><i class="bi bi-globe"></i> Browsers</span>
+                    <span class="tag tag-cyan">Distribution</span>
+                </div>
+                <canvas id="browserChart"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-3">
+            <div class="chart-card fade-in" style="animation-delay:0.18s;">
+                <div class="chart-header">
+                    <span class="chart-title"><i class="bi bi-router"></i> Top IPs</span>
+                    <span class="tag tag-cyan">Top 10</span>
+                </div>
+                <canvas id="topIpsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-lg-4">
+            <div class="chart-card fade-in" style="animation-delay:0.2s;">
+                <div class="chart-header">
+                    <span class="chart-title"><i class="bi bi-exclamation-triangle"></i> Threat Distribution</span>
+                    <span class="tag tag-red">IP Risk</span>
+                </div>
+                <canvas id="threatLevelChart"></canvas>
+                <div id="noThreatData" style="display:none;text-align:center;padding:30px 10px;color:var(--text-muted);">
+                    <i class="bi bi-shield-check" style="font-size:28px;display:block;margin-bottom:6px;opacity:0.5;"></i>
+                    <p style="font-size:12px;">No threat data</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="chart-card fade-in" style="animation-delay:0.22s;">
+                <div class="chart-header">
+                    <span class="chart-title"><i class="bi bi-person-x"></i> Targeted Accounts</span>
+                    <span class="tag tag-red">Top 10</span>
+                </div>
+                <canvas id="topUsernamesChart"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="chart-card fade-in" style="animation-delay:0.24s;">
+                <div class="chart-header">
+                    <span class="chart-title"><i class="bi bi-globe"></i> Countries</span>
+                    <span class="tag tag-green">Sources</span>
+                </div>
+                <canvas id="topCountriesChart"></canvas>
+                <div id="noCountriesData" style="display:none;text-align:center;padding:30px 10px;color:var(--text-muted);">
+                    <i class="bi bi-globe2" style="font-size:28px;display:block;margin-bottom:6px;opacity:0.5;"></i>
+                    <p style="font-size:12px;">No country data</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12">
+            <div class="info-card fade-in" style="animation-delay:0.26s;">
+                <div class="info-card-header">
+                    <div class="info-icon cyan"><i class="bi bi-cpu"></i></div>
+                    <span class="info-card-title">System Status</span>
+                </div>
+                <div id="systemStatusContent">
+                    <div class="info-placeholder"><i class="bi bi-hourglass-split"></i> Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-footer">
+    <div class="footer-content">
+        <div class="footer-left">
+            <i class="bi bi-shield-fill-check"></i> Honeypot SOC &mdash; Security Operations Center
+        </div>
+        <div class="footer-right">
+            <span>Flask + SQLite + Chart.js</span>
+            <span class="footer-dot">&middot;</span>
+            <span>Educational Project</span>
+            <span class="footer-dot">&middot;</span>
+            <span>v2.0</span>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    loadSparklines();
+    loadDashboard();
+    setInterval(loadSparklines, 5000);
+    setInterval(loadDashboard, 5000);
+    loadLiveFeed();
+    setInterval(loadLiveFeed, 5000);
+    loadThreatLevels();
+    setInterval(loadThreatLevels, 10000);
+
+    document.getElementById('hideLocalhostToggle').addEventListener('change', function() {
+        loadDashboard();
+        loadThreatLevels();
+    });
+});
+
+function getParams() {
+    var showLocal = document.getElementById('hideLocalhostToggle') ? !document.getElementById('hideLocalhostToggle').checked : true;
+    return '?show_localhost=' + (showLocal ? 'false' : 'true');
+}
+
+function loadSparklines() {
+    fetch('/api/stats' + getParams())
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            var sp = data.sparklines || [];
+            renderSparkline('sparklineTotal', sp, '#00bcd4');
+            renderSparkline('sparklineIps', sp, '#00c853');
+            renderSparkline('sparklineToday', sp, '#ff9100');
+            renderSparkline('sparklineCountries', sp, '#7c4dff');
+            renderSparkline('sparklineSuspicious', sp, '#ff1744');
+            renderSparkline('sparklineSessions', sp, '#00bcd4');
+            if (document.getElementById('headerTotal')) {
+                document.getElementById('headerTotal').textContent = data.total.toLocaleString();
+            }
+        })
+        .catch(function () {});
+}
+
+function loadDashboard() {
+    fetch('/api/stats' + getParams())
+        .then(function (r) {
+            if (r.status === 401) { window.location.href = '/admin-login'; throw new Error('Session expired'); }
+            return r.json();
+        })
+        .then(function (data) {
+            updateStatCards(data);
+            renderAttackTimeline(data.days_data);
+            renderHourlyChart(data.hours_data);
+            renderTopUsernames(data.top_usernames);
+            renderOsChart(data.os_data);
+            renderBrowserChart(data.browser_data);
+            renderTopIps(data.top_ips);
+            renderTopCountries(data.countries_data);
+        })
+        .catch(function (err) { console.error(err); });
+}
+
+function loadThreatLevels() {
+    fetch('/api/security-summary' + getParams())
+        .then(function (r) {
+            if (r.status === 401) { window.location.href = '/admin-login'; throw new Error('Session expired'); }
+            return r.json();
+        })
+        .then(function (data) {
+            renderThreatLevelChart(data.threat_levels);
+            renderLastAttack(data.last_attack);
+            renderMostActiveAttacker(data.most_active_attacker);
+            renderSecurityInsights(data.insights);
+            renderSystemStatus(data.system_status);
+            updateThreatBars(data.threat_levels);
+        })
+        .catch(function (err) { console.error(err); });
+}
+
+function updateStatCards(data) {
+    var cards = [
+        { id: 'totalAttempts', value: data.total, evo: data.total_evolution, cls: 'cyan' },
+        { id: 'uniqueIps', value: data.unique_ips, cls: 'green' },
+        { id: 'todayAttacks', value: data.today_attempts, cls: 'orange' },
+        { id: 'countriesDetected', value: data.countries_count, cls: 'violet' },
+        { id: 'suspiciousLogins', value: data.suspicious_logins, cls: 'red' },
+        { id: 'activeSessions', value: data.active_sessions, cls: 'cyan' }
+    ];
+    cards.forEach(function (c) {
+        var el = document.getElementById(c.id);
+        if (el) el.textContent = (c.value || 0).toLocaleString();
+    });
+    var evo = document.getElementById('totalEvolution');
+    if (evo && data.total_evolution !== undefined) {
+        var cls = data.total_evolution >= 0 ? 'positive' : 'negative';
+        var arr = data.total_evolution >= 0 ? '\u25B2' : '\u25BC';
+        evo.className = 'stat-evolution ' + cls;
+        evo.innerHTML = arr + ' ' + Math.abs(data.total_evolution).toFixed(1) + '% vs last week';
+    }
+}
+
+function updateThreatBars(levels) {
+    if (!levels || levels.length === 0) return;
+    var items = document.querySelectorAll('.threat-bar-item');
+    var maxVal = Math.max.apply(null, levels.map(function(l) { return l.count; }));
+    var totalIps = levels.reduce(function(a, b) { return a + b.count; }, 0);
+    var riskScore = 0;
+    riskScore += (levels[0] ? levels[0].count * 1 : 0);
+    riskScore += (levels[1] ? levels[1].count * 2 : 0);
+    riskScore += (levels[2] ? levels[2].count * 3 : 0);
+    riskScore += (levels[3] ? levels[3].count * 4 : 0);
+
+    var scoreEl = document.querySelector('.threat-score .score-value');
+    if (scoreEl) {
+        scoreEl.textContent = riskScore;
+        var color = riskScore <= 10 ? '#00c853' : riskScore <= 30 ? '#ff9100' : riskScore <= 60 ? '#ff1744' : '#d32f2f';
+        scoreEl.style.color = color;
+    }
+
+    var classes = ['low', 'medium', 'high', 'critical'];
+    classes.forEach(function(cls, i) {
+        var item = document.querySelector('.threat-bar-item.' + cls);
+        if (!item || !levels[i]) return;
+        var fill = item.querySelector('.bar-fill');
+        var countEl = item.querySelector('.bar-count');
+        if (fill) {
+            var pct = maxVal > 0 ? (levels[i].count / maxVal * 100) : 0;
+            fill.style.width = pct + '%';
+            fill.classList.toggle('active', levels[i].count > 0 && levels[i].count === maxVal);
+        }
+        if (countEl) countEl.textContent = levels[i].count + ' IPs';
+    });
+}
+
+function loadLiveFeed() {
+    fetch('/api/logs?page=1&per_page=20&sort_by=timestamp&sort_order=desc')
+        .then(function (r) {
+            if (r.status === 401) { window.location.href = '/admin-login'; throw new Error('Session expired'); }
+            return r.json();
+        })
+        .then(function (data) {
+            renderLiveFeed(data.logs);
+            checkNewAttacks(data.logs);
+        })
+        .catch(function (err) { console.error(err); });
+}
+
+function renderLiveFeed(logs) {
+    var tbody = document.getElementById('feedBody');
+    var badge = document.getElementById('feedCount');
+    if (!tbody) return;
+    if (!logs || logs.length === 0) {
+        tbody.innerHTML = '<tr class="empty-feed"><td colspan="5"><i class="bi bi-shield-check"></i>No events recorded</td></tr>';
+        if (badge) badge.textContent = '0';
+        return;
+    }
+    if (badge) badge.textContent = logs.length;
+    tbody.innerHTML = logs.map(function(log) {
+        var ts = '';
+        if (log.timestamp) {
+            var d = new Date(log.timestamp.replace(' ', 'T') + 'Z');
+            if (!isNaN(d.getTime())) {
+                ts = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+            }
+        }
+        var browser = log.browser || 'Unknown';
+        return '<tr>' +
+            '<td><span class="feed-time">' + escapeHtml(ts) + '</span></td>' +
+            '<td>' + escapeHtml(truncate(log.username, 16)) + '</td>' +
+            '<td><span class="feed-ip">' + escapeHtml(log.ip_address) + '</span></td>' +
+            '<td>' + getBrowserTag(browser) + '</td>' +
+            '<td><span class="tag tag-cyan">' + escapeHtml(log.country) + '</span></td>' +
+            '</tr>';
+    }).join('');
+}
+
+function renderLastAttack(data) {
+    var el = document.getElementById('lastAttackContent');
+    if (!el) return;
+    if (!data) {
+        el.innerHTML = '<div class="info-placeholder"><i class="bi bi-shield-check"></i> No attacks recorded</div>';
+        return;
+    }
+    el.innerHTML =
+        '<div class="detail-grid">' +
+            '<div class="detail-row">' +
+                '<span class="detail-label"><i class="bi bi-person"></i> Username</span>' +
+                '<span class="detail-value">' + escapeHtml(data.username) + '</span>' +
+            '</div>' +
+            '<div class="detail-row">' +
+                '<span class="detail-label"><i class="bi bi-router"></i> IP</span>' +
+                '<span class="detail-value mono">' + escapeHtml(data.ip) + '</span>' +
+            '</div>' +
+            '<div class="detail-row">' +
+                '<span class="detail-label"><i class="bi bi-globe"></i> Country</span>' +
+                '<span class="detail-value">' + escapeHtml(data.country) + '</span>' +
+            '</div>' +
+            '<div class="detail-row">' +
+                '<span class="detail-label"><i class="bi bi-browser-chrome"></i> Browser</span>' +
+                '<span class="detail-value">' + escapeHtml(data.browser) + '</span>' +
+            '</div>' +
+            '<div class="detail-row">' +
+                '<span class="detail-label"><i class="bi bi-clock"></i> Time</span>' +
+                '<span class="detail-value mono">' + formatTimestamp(data.timestamp) + '</span>' +
+            '</div>' +
+        '</div>';
+}
+
+function renderMostActiveAttacker(data) {
+    var el = document.getElementById('mostActiveContent');
+    if (!el) return;
+    if (!data) {
+        el.innerHTML = '<div class="info-placeholder"><i class="bi bi-shield-check"></i> No attackers detected</div>';
+        return;
+    }
+    var lc = '#00c853';
+    if (data.threat_level === 'Medium') lc = '#ff9100';
+    else if (data.threat_level === 'High') lc = '#ff1744';
+    else if (data.threat_level === 'Critical') lc = '#d32f2f';
+    el.innerHTML =
+        '<div class="attacker-card">' +
+            '<div class="attacker-ip">' + escapeHtml(data.ip) + '</div>' +
+            '<div class="attacker-stats">' +
+                '<div class="attacker-stat"><span class="num">' + data.count.toLocaleString() + '</span><span class="lbl">Attacks</span></div>' +
+                '<div class="attacker-stat"><span class="num">' + escapeHtml(data.country) + '</span><span class="lbl">Country</span></div>' +
+            '</div>' +
+            '<div class="attacker-meta">' +
+                '<span class="tag" style="background:' + lc + '22;color:' + lc + ';border:1px solid ' + lc + '44;">' +
+                    '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:' + lc + ';margin-right:4px;"></span> ' +
+                    escapeHtml(data.threat_level) +
+                '</span>' +
+                ' <i class="bi bi-clock" style="color:var(--text-muted);"></i> ' + formatTimestamp(data.last_seen) +
+            '</div>' +
+        '</div>';
+}
+
+function deleteAllData() {
+    var btn = document.getElementById('confirmDeleteBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading-spinner"></span> Deleting...';
+    fetch('/api/delete-all', {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+    })
+    .then(function(r) { if (r.status === 401) { window.location.href = '/admin-login'; throw new Error('Session expired'); } return r.json(); })
+    .then(function(data) {
+        if (data.success) {
+            document.getElementById('deleteModal').classList.remove('show');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-check-lg"></i> Yes, Delete All Data';
+            showToast('All honeypot data has been deleted successfully.', 'success');
+            setTimeout(function() { window.location.reload(); }, 1200);
+        } else throw new Error(data.message);
+    })
+    .catch(function(err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-lg"></i> Yes, Delete All Data';
+        showToast('Delete failed: ' + err.message, 'danger');
+    });
+}
+
+function closeDeleteModal() { document.getElementById('deleteModal').classList.remove('show'); }
+function onDeleteConfirmInput() {
+    var val = document.getElementById('deleteConfirmInput').value;
+    var btn = document.getElementById('confirmDeleteBtn');
+    btn.disabled = val !== 'DELETE';
+    btn.classList.toggle('active', val === 'DELETE');
+}
+document.addEventListener('click', function(e) {
+    var modal = document.getElementById('deleteModal');
+    if (modal && modal.classList.contains('show') && e.target === modal) {
+        modal.classList.remove('show');
+        document.getElementById('deleteConfirmInput').value = '';
+        var btn = document.getElementById('confirmDeleteBtn');
+        btn.disabled = true; btn.classList.remove('active');
+    }
+});
+</script>
+
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal-container modal-danger">
+        <div class="modal-header">
+            <div class="modal-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <h2>Delete All Data</h2>
+            <button class="modal-close" onclick="closeDeleteModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-warning">
+                <p><strong>This action will permanently delete:</strong></p>
+                <ul>
+                    <li>Attack logs</li>
+                    <li>Statistics</li>
+                    <li>Reports</li>
+                    <li>Charts data</li>
+                    <li>Honeypot records</li>
+                </ul>
+                <p class="modal-cannot-undo">This action <strong>cannot</strong> be undone.</p>
+            </div>
+            <div class="modal-confirm-input">
+                <label for="deleteConfirmInput">Type <strong>DELETE</strong> to confirm:</label>
+                <input type="text" id="deleteConfirmInput" placeholder="Type DELETE here" oninput="onDeleteConfirmInput()" autocomplete="off">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-glass" onclick="closeDeleteModal()">Cancel</button>
+            <button class="btn-danger-glass" id="confirmDeleteBtn" disabled onclick="deleteAllData()">
+                <i class="bi bi-check-lg"></i> Yes, Delete All Data
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

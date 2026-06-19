@@ -1,0 +1,119 @@
+{% extends "layout.html" %}
+{% block title %}Settings{% endblock %}
+{% block pagetitle %}Settings{% endblock %}
+
+{% block content %}
+<div class="page-card fade-in">
+    <h2><i class="bi bi-gear" style="color:var(--cyan);"></i> Settings</h2>
+    <p class="subtitle">Configure dashboard behavior and data display</p>
+
+    <div class="settings-section">
+        <h4>Data Display</h4>
+        <div class="settings-item">
+            <div class="si-left">
+                <span class="si-title">Hide Localhost Entries</span>
+                <span class="si-desc">Exclude 127.0.0.1, ::1, and localhost from analytics</span>
+            </div>
+            <label class="localhost-toggle">
+                <input type="checkbox" id="settingsHideLocal" checked>
+                <span class="toggle-track"></span>
+            </label>
+        </div>
+        <div class="settings-item">
+            <div class="si-left">
+                <span class="si-title">Admin Login Monitoring</span>
+                <span class="si-desc">Exclude admin authentication traffic from honeypot statistics</span>
+            </div>
+            <span class="tag tag-green">Always Active</span>
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <h4>Data Management</h4>
+        <div class="settings-item">
+            <div class="si-left">
+                <span class="si-title">Attack Logs Database</span>
+                <span class="si-desc">SQLite database containing all captured login attempts</span>
+            </div>
+            <span class="tag tag-cyan" id="settingsTotalRecords">-</span>
+        </div>
+        <div class="settings-item" style="border-color:rgba(255,145,0,0.2);">
+            <div class="si-left">
+                <span class="si-title" style="color:var(--orange);">Clean Test Data</span>
+                <span class="si-desc">Remove localhost attacks, admin test records, and dev entries</span>
+            </div>
+            <button class="btn-clean" onclick="cleanTestData()" id="cleanTestBtn">
+                <i class="bi bi-broom"></i> Clean Test Data
+            </button>
+        </div>
+        <div class="settings-item" style="border-color:rgba(255,23,68,0.2);">
+            <div class="si-left">
+                <span class="si-title" style="color:var(--red);">Delete All Data</span>
+                <span class="si-desc">Permanently remove all captured attack records</span>
+            </div>
+            <button class="btn-glass navbar-btn-danger" onclick="document.getElementById('deleteModal').classList.add('show')">
+                <i class="bi bi-trash3"></i> Delete All
+            </button>
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <h4>System</h4>
+        <div class="settings-item">
+            <div class="si-left">
+                <span class="si-title">API Status</span>
+                <span class="si-desc">All API endpoints operational</span>
+            </div>
+            <span class="tag tag-green">Online</span>
+        </div>
+        <div class="settings-item">
+            <div class="si-left">
+                <span class="si-title">Version</span>
+                <span class="si-desc">Honeypot SOC Dashboard</span>
+            </div>
+            <span class="tag tag-cyan">v2.0</span>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal-container modal-danger">
+        <div class="modal-header">
+            <div class="modal-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <h2>Delete All Data</h2>
+            <button class="modal-close" onclick="document.getElementById('deleteModal').classList.remove('show')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-warning">
+                <p><strong>This action will permanently delete:</strong></p>
+                <ul>
+                    <li>Attack logs</li>
+                    <li>Statistics</li>
+                    <li>Reports</li>
+                    <li>Charts data</li>
+                    <li>Honeypot records</li>
+                </ul>
+                <p class="modal-cannot-undo">This action <strong>cannot</strong> be undone.</p>
+            </div>
+            <div class="modal-confirm-input">
+                <label for="delConfirmInput">Type <strong>DELETE</strong> to confirm:</label>
+                <input type="text" id="delConfirmInput" placeholder="Type DELETE here" oninput="document.getElementById('confirmDelBtn').disabled = this.value !== 'DELETE'; document.getElementById('confirmDelBtn').classList.toggle('active', this.value === 'DELETE');" autocomplete="off">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-glass" onclick="document.getElementById('deleteModal').classList.remove('show')">Cancel</button>
+            <button class="btn-danger-glass" id="confirmDelBtn" disabled onclick="deleteAllData()">
+                <i class="bi bi-check-lg"></i> Yes, Delete All Data
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/stats').then(function(r){return r.json()}).then(function(d){
+        document.getElementById('settingsTotalRecords').textContent = d.total.toLocaleString();
+    }).catch(function(){});
+});
+</script>
+{% endblock %}

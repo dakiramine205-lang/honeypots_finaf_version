@@ -1,0 +1,72 @@
+{% extends "layout.html" %}
+{% block title %}About{% endblock %}
+{% block pagetitle %}About - Honeypot SOC{% endblock %}
+
+{% block content %}
+<div class="page-card fade-in">
+    <h2><i class="bi bi-shield-check" style="color:var(--cyan);"></i> Honeypot SOC Web Dashboard</h2>
+    <p class="subtitle">
+        Plateforme de simulation de cybers&eacute;curit&eacute; &agrave; but p&eacute;dagogique
+    </p>
+
+    <h5>Pr&eacute;sentation du Projet</h5>
+    <p style="color:var(--text-secondary);font-size:14px;line-height:1.7;">
+        Ce projet consiste en une plateforme Web compl&egrave;te simulant un portail de connexion d'entreprise
+        (<strong>honeypot</strong>) afin de collecter et analyser les tentatives de connexion dans un tableau de bord
+        SOC (Security Operations Center) moderne.
+    </p>
+    <p style="color:var(--text-secondary);font-size:14px;line-height:1.7;">
+        Chaque tentative de connexion est enregistr&eacute;e et analys&eacute;e en temps r&eacute;el, permettant
+        de visualiser les statistiques d'acc&egrave;s, les adresses IP, les navigateurs, les syst&egrave;mes
+        d'exploitation et les pays d'origine des visiteurs.
+    </p>
+
+    <h5>Objectifs P&eacute;dagogiques</h5>
+    <ul>
+        <li>Comprendre le fonctionnement d'un honeypot en cybers&eacute;curit&eacute;</li>
+        <li>Apprendre &agrave; collecter et analyser des donn&eacute;es de connexion</li>
+        <li>D&eacute;velopper une application Web compl&egrave;te avec Flask et SQLAlchemy</li>
+        <li>Cr&eacute;er un tableau de bord SOC professionnel avec visualisations Chart.js</li>
+        <li>Mettre en place les bonnes pratiques de s&eacute;curit&eacute; Web (CSRF, validation, headers)</li>
+    </ul>
+
+    <h5>Technologies Utilis&eacute;es</h5>
+    <div class="row g-2 mt-2">
+        <div class="col-auto"><span class="tag tag-cyan">Python Flask</span></div>
+        <div class="col-auto"><span class="tag tag-green">SQLite</span></div>
+        <div class="col-auto"><span class="tag tag-violet">SQLAlchemy</span></div>
+        <div class="col-auto"><span class="tag tag-orange">Bootstrap 5</span></div>
+        <div class="col-auto"><span class="tag tag-green">Chart.js</span></div>
+        <div class="col-auto"><span class="tag tag-cyan">HTML5 / CSS3</span></div>
+        <div class="col-auto"><span class="tag tag-orange">JavaScript</span></div>
+    </div>
+
+    <h5 style="margin-top:24px;">Fonctionnalit&eacute;s du Dashboard</h5>
+    <ul>
+        <li>Statistiques en temps r&eacute;el (total tentatives, IP uniques, activit&eacute; du jour)</li>
+        <li>Graphiques dynamiques : tentatives par heure/jour, top IPs, top usernames</li>
+        <li>Distribution des navigateurs et syst&egrave;mes d'exploitation</li>
+        <li>Tableau de logs avec recherche, filtres et pagination</li>
+        <li>Interface dark mode professionnelle responsive</li>
+    </ul>
+
+    <h5>Avertissement L&eacute;gal</h5>
+    <div class="disclaimer">
+        <strong><i class="bi bi-exclamation-triangle"></i> Usage &eacute;ducatif uniquement</strong><br>
+        Ce projet a &eacute;t&eacute; d&eacute;velopp&eacute; exclusivement &agrave; des fins de sensibilisation
+        et d'apprentissage de la cybers&eacute;curit&eacute;. Aucune donn&eacute;e personnelle r&eacute;elle n'est
+        collect&eacute;e. Les mots de passe saisis sont stock&eacute;s localement &agrave; des fins
+        d'analyse p&eacute;dagogique. Ne pas utiliser pour collecter des donn&eacute;es r&eacute;elles.
+    </div>
+
+    <h5 style="margin-top:24px;">Installation</h5>
+    <div style="background:var(--bg-input);border:1px solid var(--border-color);border-radius:8px;padding:16px;margin-top:8px;">
+        <pre style="font-family:var(--font-mono);font-size:13px;color:var(--cyan);margin:0;white-space:pre-wrap;">
+pip install -r requirements.txt
+python app.py</pre>
+    </div>
+    <p style="color:var(--text-secondary);font-size:13px;margin-top:8px;">
+        Acc&eacute;dez ensuite &agrave; <strong>http://localhost:5000</strong> dans votre navigateur.
+    </p>
+</div>
+{% endblock %}
